@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FusionLab — Lerne 3D-Design mit Fusion 360</title>
+<style>
+/* ============================================================
+   FUSIONLAB — DESIGN TOKENS
+   Farben: Tiefschwarz/Graphit-Hintergrund, Elektro-Blau + Türkis-Akzent
+   Glassmorphism-Karten, abgerundete Ecken, sanfte Animationen
+   ============================================================ */
+:root{
+  --bg-0:#07090c;
+  --bg-1:#0d1117;
+  --bg-2:#121821;
+  --panel:rgba(22,28,38,0.55);
+  --panel-border:rgba(255,255,255,0.08);
+  --line:rgba(255,255,255,0.07);
+  --blue:#3b82f6;
+  --blue-soft:#60a5fa;
+  --teal:#22d3ee;
+  --teal-soft:#5eead4;
+  --grad-accent:linear-gradient(120deg,var(--blue) 0%,var(--teal) 100%);
+  --text-0:#eef2f7;
+  --text-1:#aab4c4;
+  --text-2:#6b7787;
+  --success:#34d399;
+  --warn:#fbbf24;
+  --danger:#f87171;
+  --radius-lg:22px;
+  --radius-md:14px;
+  --radius-sm:9px;
+  --shadow-soft:0 10px 30px -10px rgba(0,0,0,0.6);
+  --shadow-glow:0 0 0 1px rgba(255,255,255,0.04),0 20px 60px -20px rgba(34,211,238,0.25);
+  --ff-display:'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;
+  --ff-body:'Segoe UI',-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+  --ff-mono:'Consolas','SFMono-Regular',Menlo,monospace;
+  --ease:cubic-bezier(.22,.9,.32,1);
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--ff-body);
+  background:var(--bg-0);
+  color:var(--text-0);
+  line-height:1.6;
+  overflow-x:hidden;
+  position:relative;
+  min-height:100vh;
+}
+
+/* radial ambient glow background */
+body::before{
+  content:"";
+  position:fixed;inset:0;
+  background:
+    radial-gradient(circle at 15% 10%, rgba(59,130,246,0.16), transparent 45%),
+    radial-gradient(circle at 85% 30%, rgba(34,211,238,0.13), transparent 45%),
+    radial-gradient(circle at 50% 90%, rgba(59,130,246,0.10), transparent 50%),
+    linear-gradient(180deg,var(--bg-0),var(--bg-1) 40%,var(--bg-0));
+  z-index:-2;
+}
+
+/* particle canvas */
+#particles{
+  position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55;
+}
+
+a{color:inherit;text-decoration:none;}
+ul{list-style:none;}
+img{max-width:100%;display:block;}
+button,input,textarea,select{font-family:inherit;color:inherit;}
+
+::selection{background:var(--teal);color:#031018;}
+
+::-webkit-scrollbar{width:10px;}
+::-webkit-scrollbar-track{background:var(--bg-0);}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--blue),var(--teal));border-radius:10px;}
+
+.container{
+  width:100%;
+  max-width:1280px;
+  margin:0 auto;
+  padding:0 28px;
+}
+
+.section{padding:110px 0;position:relative;}
+.section-head{
+  max-width:680px;
+  margin:0 auto 56px;
+  text-align:center;
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--teal-soft);
+  font-weight:700;
+  margin-bottom:14px;
+}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--grad-accent);box-shadow:0 0 12px var(--teal);}
+.section-head h2{
+  font-size:clamp(1.7rem,3.4vw,2.6rem);
+  font-weight:800;
+  letter-spacing:-.02em;
+  margin-bottom:14px;
+}
+.section-head p{color:var(--text-1);font-size:1.05rem;}
+
+.gradient-text{
+  background:var(--grad-accent);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:15px 30px;
+  border-radius:100px;
+  font-weight:700;
+  font-size:.97rem;
+  border:1px solid transparent;
+  cursor:pointer;
+  transition:transform .35s var(--ease),box-shadow .35s var(--ease),background .3s;
+  white-space:nowrap;
+}
+.btn-primary{
+  background:var(--grad-accent);
+  color:#04141c;
+  box-shadow:0 10px 30px -8px rgba(34,211,238,.55);
+}
+.btn-primary:hover{transform:translateY(-3px) scale(1.015);box-shadow:0 16px 40px -10px rgba(34,211,238,.7);}
+.btn-ghost{
+  background:rgba(255,255,255,0.04);
+  border-color:var(--panel-border);
+  color:var(--text-0);
+  backdrop-filter:blur(10px);
+}
+.btn-ghost:hover{background:rgba(255,255,255,0.09);transform:translateY(-2px);}
+.btn-sm{padding:9px 18px;font-size:.82rem;border-radius:100px;}
+
+/* ============ GLASS CARD BASE ============ */
+.glass{
+  background:var(--panel);
+  border:1px solid var(--panel-border);
+  border-radius:var(--radius-lg);
+  backdrop-filter:blur(18px) saturate(140%);
+  -webkit-backdrop-filter:blur(18px) saturate(140%);
+  box-shadow:var(--shadow-soft);
+}
+
+/* ============ NAVIGATION ============ */
+.navbar{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  padding:18px 0;
+  transition:padding .35s var(--ease),background .35s var(--ease),box-shadow .35s var(--ease);
+}
+.navbar.scrolled{
+  padding:10px 0;
+  background:rgba(8,11,16,0.72);
+  backdrop-filter:blur(16px);
+  box-shadow:0 6px 30px -10px rgba(0,0,0,.6);
+  border-bottom:1px solid var(--line);
+}
+.nav-inner{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:20px;
+}
+.logo{
+  display:flex;align-items:center;gap:10px;
+  font-weight:800;font-size:1.15rem;letter-spacing:-.02em;
+}
+.logo-mark{
+  width:34px;height:34px;border-radius:10px;
+  background:var(--grad-accent);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;color:#04141c;font-weight:900;
+  box-shadow:0 0 18px rgba(34,211,238,.5);
+}
+.nav-links{display:flex;gap:6px;align-items:center;}
+.nav-links a{
+  padding:9px 15px;border-radius:100px;font-size:.92rem;font-weight:600;color:var(--text-1);
+  transition:color .25s,background .25s;
+  position:relative;
+}
+.nav-links a:hover,.nav-links a.active{color:var(--text-0);background:rgba(255,255,255,0.06);}
+.nav-actions{display:flex;align-items:center;gap:12px;}
+.nav-toggle{
+  display:none;
+  width:42px;height:42px;border-radius:10px;
+  background:rgba(255,255,255,0.05);border:1px solid var(--panel-border);
+  align-items:center;justify-content:center;cursor:pointer;
+}
+.nav-toggle span,.nav-toggle span::before,.nav-toggle span::after{
+  content:"";display:block;width:18px;height:2px;background:var(--text-0);position:relative;transition:.3s;
+}
+.nav-toggle span::before{position:absolute;top:-6px;}
+.nav-toggle span::after{position:absolute;top:6px;}
+
+/* progress bar under nav */
+.scroll-progress{
+  position:fixed;top:0;left:0;height:3px;
+  background:var(--grad-accent);
+  z-index:1001;width:0%;
+  box-shadow:0 0 10px var(--teal);
+  transition:width .1s linear;
+}
+
+/* ============ HERO ============ */
+.hero{
+  min-height:100vh;
+  display:flex;align-items:center;
+  position:relative;
+  padding-top:120px;padding-bottom:80px;
+}
+.hero-grid{
+  display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:center;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:8px 16px;border-radius:100px;
+  background:rgba(34,211,238,0.08);border:1px solid rgba(34,211,238,0.25);
+  font-size:.8rem;font-weight:700;color:var(--teal-soft);
+  margin-bottom:24px;
+  animation:fadeUp .8s var(--ease) both;
+}
+.hero h1{
+  font-size:clamp(2.4rem,5.4vw,4.2rem);
+  font-weight:900;
+  letter-spacing:-.03em;
+  line-height:1.06;
+  margin-bottom:22px;
+  animation:fadeUp .8s .1s var(--ease) both;
+}
+.hero p.lead{
+  font-size:1.18rem;color:var(--text-1);max-width:520px;margin-bottom:36px;
+  animation:fadeUp .8s .2s var(--ease) both;
+}
+.hero-ctas{display:flex;gap:16px;flex-wrap:wrap;animation:fadeUp .8s .3s var(--ease) both;}
+.hero-stats{
+  display:flex;gap:34px;margin-top:48px;flex-wrap:wrap;
+  animation:fadeUp .8s .4s var(--ease) both;
+}
+.hero-stat strong{display:block;font-size:1.7rem;font-weight:900;background:var(--grad-accent);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.hero-stat span{font-size:.82rem;color:var(--text-2);}
+
+/* hero visual: layered 3D-ish glass panel mock */
+.hero-visual{
+  position:relative;height:460px;
+  animation:fadeUp 1s .2s var(--ease) both;
+}
+.hero-orb{
+  position:absolute;inset:0;
+  border-radius:30px;
+  background:linear-gradient(155deg,rgba(59,130,246,.18),rgba(34,211,238,.10));
+  border:1px solid var(--panel-border);
+  overflow:hidden;
+  box-shadow:var(--shadow-glow);
+}
+.hero-orb::after{
+  content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(115deg,rgba(255,255,255,.03) 0 2px,transparent 2px 26px);
+}
+.cube-wrap{
+  position:absolute;top:50%;left:50%;
+  width:180px;height:180px;
+  transform:translate(-50%,-50%);
+  transform-style:preserve-3d;
+  animation:spin 14s linear infinite;
+}
+.cube-face{
+  position:absolute;width:180px;height:180px;
+  border:1px solid rgba(94,234,212,.55);
+  background:linear-gradient(135deg,rgba(59,130,246,.22),rgba(34,211,238,.12));
+  box-shadow:inset 0 0 30px rgba(34,211,238,.18);
+}
+.cube-face.front{transform:translateZ(90px);}
+.cube-face.back{transform:translateZ(-90px) rotateY(180deg);}
+.cube-face.right{transform:rotateY(90deg) translateZ(90px);}
+.cube-face.left{transform:rotateY(-90deg) translateZ(90px);}
+.cube-face.top{transform:rotateX(90deg) translateZ(90px);}
+.cube-face.bottom{transform:rotateX(-90deg) translateZ(90px);}
+@keyframes spin{from{transform:translate(-50%,-50%) rotateX(0) rotateY(0);}to{transform:translate(-50%,-50%) rotateX(360deg) rotateY(360deg);}}
+
+.hero-float-card{
+  position:absolute;padding:14px 18px;border-radius:var(--radius-md);
+  display:flex;align-items:center;gap:10px;font-size:.82rem;font-weight:700;
+  animation:float 5s ease-in-out infinite;
+}
+.hero-float-card:nth-child(3){top:8%;left:4%;animation-delay:0s;}
+.hero-float-card:nth-child(4){bottom:10%;right:4%;animation-delay:1.4s;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-14px);}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(26px);}to{opacity:1;transform:translateY(0);}}
+
+/* ============ FEATURE / PROJECT CARDS ============ */
+.toolbar{
+  display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;
+  margin-bottom:40px;
+}
+.search-box{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 18px;border-radius:100px;
+  flex:1;min-width:220px;max-width:380px;
+}
+.search-box input{
+  background:transparent;border:none;outline:none;width:100%;color:var(--text-0);font-size:.92rem;
+}
+.filters{display:flex;gap:8px;flex-wrap:wrap;}
+.filter-chip{
+  padding:9px 16px;border-radius:100px;font-size:.82rem;font-weight:700;cursor:pointer;
+  border:1px solid var(--panel-border);background:rgba(255,255,255,0.03);color:var(--text-1);
+  transition:.25s;
+}
+.filter-chip:hover{color:var(--text-0);}
+.filter-chip.active{background:var(--grad-accent);color:#04141c;border-color:transparent;}
+
+.project-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));
+  gap:26px;
+}
+.project-card{
+  border-radius:var(--radius-lg);
+  overflow:hidden;
+  display:flex;flex-direction:column;
+  transition:transform .45s var(--ease),box-shadow .45s var(--ease),border-color .45s;
+  opacity:0;transform:translateY(28px);
+}
+.project-card.reveal{opacity:1;transform:translateY(0);}
+.project-card:hover{transform:translateY(-8px);box-shadow:var(--shadow-glow);border-color:rgba(34,211,238,.35);}
+.project-thumb{
+  height:170px;position:relative;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(140deg,rgba(59,130,246,.22),rgba(34,211,238,.1));
+  font-size:3rem;
+}
+.project-thumb .fav-btn{
+  position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(8,11,16,0.5);border:1px solid var(--panel-border);cursor:pointer;
+  font-size:1rem;transition:.25s;backdrop-filter:blur(6px);
+}
+.project-thumb .fav-btn.active{color:var(--teal);background:rgba(34,211,238,.15);border-color:var(--teal);}
+.project-body{padding:22px;display:flex;flex-direction:column;gap:12px;flex:1;}
+.project-body h3{font-size:1.18rem;font-weight:800;}
+.project-meta{display:flex;flex-wrap:wrap;gap:8px;font-size:.76rem;}
+.tag{
+  padding:5px 11px;border-radius:100px;font-weight:700;
+  background:rgba(255,255,255,0.05);border:1px solid var(--panel-border);color:var(--text-1);
+}
+.tag.diff-Anfänger{color:var(--success);border-color:rgba(52,211,153,.4);}
+.tag.diff-Mittel{color:var(--warn);border-color:rgba(251,191,36,.4);}
+.tag.diff-Fortgeschritten{color:var(--danger);border-color:rgba(248,113,113,.4);}
+.project-goals{font-size:.85rem;color:var(--text-1);}
+.skill-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
+.skill-pill{font-size:.72rem;padding:4px 10px;border-radius:100px;background:rgba(59,130,246,.12);color:var(--blue-soft);border:1px solid rgba(59,130,246,.25);}
+.project-footer{display:flex;gap:10px;margin-top:auto;padding-top:6px;}
+.project-footer .btn{flex:1;}
+
+/* ============ LESSON DETAIL (accordion-driven) ============ */
+.lesson-detail{display:none;margin-top:40px;padding:34px;}
+.lesson-detail.open{display:block;animation:fadeUp .5s var(--ease) both;}
+.lesson-detail h3{font-size:1.5rem;margin-bottom:6px;}
+.lesson-detail .lesson-sub{color:var(--text-2);margin-bottom:24px;font-size:.9rem;}
+.steps{display:flex;flex-direction:column;gap:14px;margin:18px 0;}
+.step{
+  display:flex;gap:16px;padding:16px;border-radius:var(--radius-md);
+  background:rgba(255,255,255,0.03);border:1px solid var(--line);
+}
+.step-num{
+  flex-shrink:0;width:34px;height:34px;border-radius:10px;
+  background:var(--grad-accent);color:#04141c;font-weight:900;
+  display:flex;align-items:center;justify-content:center;font-size:.9rem;
+}
+.lesson-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:20px;}
+.info-box{padding:16px;border-radius:var(--radius-md);background:rgba(255,255,255,0.03);border:1px solid var(--line);}
+.info-box h4{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--teal-soft);margin-bottom:8px;}
+.info-box.tip{border-color:rgba(52,211,153,.3);}
+.info-box.error{border-color:rgba(248,113,113,.3);}
+
+/* ============ ACCORDION (FAQ) ============ */
+.accordion{display:flex;flex-direction:column;gap:12px;max-width:780px;margin:0 auto;}
+.acc-item{border-radius:var(--radius-md);overflow:hidden;}
+.acc-head{
+  width:100%;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;
+  cursor:pointer;background:transparent;border:none;font-size:1rem;font-weight:700;text-align:left;
+}
+.acc-icon{transition:transform .35s var(--ease);font-size:1.2rem;color:var(--teal);}
+.acc-item.open .acc-icon{transform:rotate(45deg);}
+.acc-body{max-height:0;overflow:hidden;transition:max-height .4s var(--ease);}
+.acc-body-inner{padding:0 22px 20px;color:var(--text-1);font-size:.93rem;}
+
+/* ============ EXERCISES ============ */
+.exercise-tabs{display:flex;gap:10px;margin-bottom:30px;flex-wrap:wrap;}
+.ex-tab{
+  padding:11px 20px;border-radius:100px;font-weight:700;font-size:.86rem;cursor:pointer;
+  background:rgba(255,255,255,0.03);border:1px solid var(--panel-border);color:var(--text-1);
+}
+.ex-tab.active{background:var(--grad-accent);color:#04141c;border-color:transparent;}
+.ex-pane{display:none;}
+.ex-pane.active{display:block;animation:fadeUp .4s var(--ease) both;}
+
+.mc-question{padding:28px;margin-bottom:20px;}
+.mc-question p.q{font-weight:700;font-size:1.05rem;margin-bottom:18px;}
+.mc-options{display:grid;gap:10px;}
+.mc-option{
+  padding:13px 18px;border-radius:var(--radius-sm);
+  background:rgba(255,255,255,0.03);border:1px solid var(--panel-border);
+  cursor:pointer;font-size:.92rem;transition:.2s;
+}
+.mc-option:hover{background:rgba(255,255,255,0.07);}
+.mc-option.correct{border-color:var(--success);background:rgba(52,211,153,.12);color:var(--success);}
+.mc-option.wrong{border-color:var(--danger);background:rgba(248,113,113,.12);color:var(--danger);}
+.feedback{margin-top:12px;font-size:.86rem;font-weight:700;display:none;}
+.feedback.show{display:block;animation:fadeUp .3s var(--ease) both;}
+
+.match-wrap{display:grid;grid-template-columns:1fr 1fr;gap:40px;}
+.match-col h4{margin-bottom:14px;color:var(--teal-soft);font-size:.85rem;text-transform:uppercase;letter-spacing:.08em;}
+.match-item{
+  padding:13px 16px;border-radius:var(--radius-sm);margin-bottom:10px;
+  background:rgba(255,255,255,0.03);border:1px solid var(--panel-border);cursor:grab;font-size:.9rem;
+  transition:.2s;
+}
+.match-item.selected{border-color:var(--teal);background:rgba(34,211,238,.12);}
+.drop-zone{min-height:54px;display:flex;align-items:center;}
+.drop-zone.matched{border-color:var(--success);background:rgba(52,211,153,.1);}
+.drop-zone.over{border-color:var(--blue-soft);background:rgba(59,130,246,.12);}
+
+/* ============ QUIZ ============ */
+.quiz-box{padding:36px;max-width:760px;margin:0 auto;}
+.quiz-progress-track{height:8px;border-radius:100px;background:rgba(255,255,255,0.06);overflow:hidden;margin-bottom:28px;}
+.quiz-progress-fill{height:100%;background:var(--grad-accent);width:0%;transition:width .4s var(--ease);}
+.quiz-meta{display:flex;justify-content:space-between;font-size:.8rem;color:var(--text-2);margin-bottom:18px;}
+.quiz-result{display:none;text-align:center;padding:10px;}
+.quiz-result.show{display:block;}
+.quiz-score{font-size:3.2rem;font-weight:900;background:var(--grad-accent);-webkit-background-clip:text;background-clip:text;color:transparent;margin:10px 0;}
+.quiz-bar-row{display:flex;justify-content:center;gap:22px;margin:26px 0;flex-wrap:wrap;}
+.quiz-bar-row .hero-stat{text-align:center;}
+
+/* ============ PROGRESS DASHBOARD ============ */
+.progress-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:26px;}
+.progress-card{padding:28px;}
+.ring-wrap{display:flex;align-items:center;gap:24px;}
+.ring{position:relative;width:130px;height:130px;flex-shrink:0;}
+.ring svg{transform:rotate(-90deg);}
+.ring-track{fill:none;stroke:rgba(255,255,255,0.07);stroke-width:10;}
+.ring-fill{fill:none;stroke:url(#ringGrad);stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1s var(--ease);}
+.ring-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:900;}
+.badges-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:14px;margin-top:18px;}
+.badge{
+  display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border-radius:var(--radius-md);
+  background:rgba(255,255,255,0.03);border:1px solid var(--line);text-align:center;font-size:.72rem;color:var(--text-2);
+  opacity:.4;filter:grayscale(1);transition:.3s;
+}
+.badge.unlocked{opacity:1;filter:none;border-color:rgba(34,211,238,.4);color:var(--text-0);}
+.badge .ic{font-size:1.6rem;}
+.unlock-list{display:flex;flex-direction:column;gap:10px;margin-top:14px;}
+.unlock-row{display:flex;align-items:center;gap:10px;font-size:.86rem;color:var(--text-1);}
+.unlock-row .dot{width:9px;height:9px;border-radius:50%;background:var(--text-2);}
+.unlock-row.done .dot{background:var(--success);box-shadow:0 0 8px var(--success);}
+.unlock-row.done{color:var(--text-0);}
+
+/* ============ CONTACT ============ */
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;}
+.form-row{display:flex;flex-direction:column;gap:8px;margin-bottom:18px;}
+.form-row label{font-size:.82rem;font-weight:700;color:var(--text-1);}
+.form-row input,.form-row textarea{
+  padding:13px 16px;border-radius:var(--radius-sm);background:rgba(255,255,255,0.03);
+  border:1px solid var(--panel-border);outline:none;font-size:.92rem;transition:border-color .25s;
+}
+.form-row input:focus,.form-row textarea:focus{border-color:var(--teal);}
+.contact-card{padding:30px;}
+.contact-info-row{display:flex;gap:14px;align-items:flex-start;margin-bottom:20px;}
+.contact-info-row .ic{font-size:1.3rem;}
+
+/* ============ TOOLTIP ============ */
+[data-tooltip]{position:relative;cursor:help;}
+[data-tooltip]::after{
+  content:attr(data-tooltip);
+  position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%) translateY(4px);
+  background:#0b0f15;border:1px solid var(--panel-border);padding:8px 12px;border-radius:8px;
+  font-size:.74rem;white-space:nowrap;color:var(--text-0);
+  opacity:0;pointer-events:none;transition:.25s;z-index:10;box-shadow:var(--shadow-soft);
+}
+[data-tooltip]:hover::after{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ============ FOOTER ============ */
+footer{border-top:1px solid var(--line);padding:60px 0 30px;margin-top:60px;}
+.footer-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:40px;margin-bottom:40px;}
+.footer-col h4{font-size:.85rem;margin-bottom:16px;color:var(--text-0);}
+.footer-col a{display:block;padding:5px 0;color:var(--text-2);font-size:.88rem;transition:color .2s;}
+.footer-col a:hover{color:var(--teal-soft);}
+.footer-bottom{
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;
+  padding-top:24px;border-top:1px solid var(--line);font-size:.82rem;color:var(--text-2);
+}
+.social-row{display:flex;gap:10px;}
+.social-row a{
+  width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid var(--panel-border);
+  display:flex;align-items:center;justify-content:center;transition:.25s;
+}
+.social-row a:hover{background:var(--grad-accent);color:#04141c;}
+
+/* ============ TOAST ============ */
+#toast{
+  position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(120%);
+  padding:14px 24px;border-radius:100px;z-index:2000;font-weight:700;font-size:.88rem;
+  transition:transform .4s var(--ease);box-shadow:var(--shadow-glow);
+}
+#toast.show{transform:translateX(-50%) translateY(0);}
+
+/* reveal-on-scroll generic */
+.reveal-up{opacity:0;transform:translateY(30px);transition:opacity .7s var(--ease),transform .7s var(--ease);}
+.reveal-up.in{opacity:1;transform:translateY(0);}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:980px){
+  .hero-grid{grid-template-columns:1fr;}
+  .hero-visual{height:340px;order:-1;}
+  .contact-grid{grid-template-columns:1fr;}
+  .footer-grid{grid-template-columns:1fr 1fr;}
+  .progress-grid{grid-template-columns:1fr;}
+}
+@media (max-width:760px){
+  .nav-links{
+    position:fixed;top:70px;left:14px;right:14px;
+    flex-direction:column;align-items:stretch;
+    background:rgba(8,11,16,0.92);backdrop-filter:blur(20px);
+    border:1px solid var(--panel-border);border-radius:var(--radius-md);
+    padding:14px;gap:4px;
+    transform:translateY(-130%);opacity:0;pointer-events:none;
+    transition:.35s var(--ease);
+  }
+  .nav-links.open{transform:translateY(0);opacity:1;pointer-events:auto;}
+  .nav-toggle{display:flex;}
+  .match-wrap{grid-template-columns:1fr;}
+  .footer-grid{grid-template-columns:1fr;}
+  .section{padding:70px 0;}
+  .hero{padding-top:100px;}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important;}
+}
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+<div class="scroll-progress" id="scrollProgress"></div>
+<div id="toast"></div>
+
+<!-- ============ NAVIGATION ============ -->
+<nav class="navbar" id="navbar">
+  <div class="container nav-inner">
+    <a href="#home" class="logo"><span class="logo-mark">F</span>FusionLab</a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#home" class="nav-link active">Start</a></li>
+      <li><a href="#grundlagen" class="nav-link">Grundlagen</a></li>
+      <li><a href="#projekte" class="nav-link">Projekte</a></li>
+      <li><a href="#uebungen" class="nav-link">Übungen</a></li>
+      <li><a href="#quiz" class="nav-link">Quiz</a></li>
+      <li><a href="#fortschritt" class="nav-link">Fortschritt</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="#projekte" class="btn btn-primary btn-sm">Jetzt lernen</a>
+      <div class="nav-toggle" id="navToggle"><span></span></div>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero" id="home">
+  <div class="container hero-grid">
+    <div>
+      <div class="hero-badge">🧊 6 Projekte · 20 Quizfragen · 100% kostenlos</div>
+      <h1>Lerne <span class="gradient-text">3D-Design</span> mit Fusion 360</h1>
+      <p class="lead">Erstelle Schritt für Schritt eigene Modelle für den 3D-Druck — von der ersten Skizze bis zum fertigen Export, praxisnah und ohne Vorwissen.</p>
+      <div class="hero-ctas">
+        <a href="#projekte" class="btn btn-primary">Jetzt lernen →</a>
+        <a href="#grundlagen" class="btn btn-ghost">Grundlagen ansehen</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><strong>6</strong><span>Praxisprojekte</span></div>
+        <div class="hero-stat"><strong>20</strong><span>Quizfragen</span></div>
+        <div class="hero-stat"><strong>30+</strong><span>Lernschritte</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-orb"></div>
+      <div class="cube-wrap">
+        <div class="cube-face front"></div>
+        <div class="cube-face back"></div>
+        <div class="cube-face right"></div>
+        <div class="cube-face left"></div>
+        <div class="cube-face top"></div>
+        <div class="cube-face bottom"></div>
+      </div>
+      <div class="hero-float-card glass">✏️ Skizze → Extrusion</div>
+      <div class="hero-float-card glass">⬇️ STL Export bereit</div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ GRUNDLAGEN ============ -->
+<section class="section" id="grundlagen">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Grundlagen</div>
+      <h2>Die Werkzeuge, die du wirklich brauchst</h2>
+      <p>Bevor es an die Projekte geht, lernst du die wichtigsten Fusion-360-Werkzeuge kennen — kurz erklärt, mit Tipp und typischem Fehler.</p>
+    </div>
+    <div class="project-grid" id="basicsGrid"></div>
+  </div>
+</section>
+
+<!-- ============ PROJEKTE ============ -->
+<section class="section" id="projekte">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Projekte</div>
+      <h2>6 Projekte vom Anfänger bis Fortgeschritten</h2>
+      <p>Jedes Projekt enthält Lernziel, Schritt-für-Schritt-Anleitung, Tipps und einen Download-Button für deine Druckdatei.</p>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box glass">
+        🔍 <input type="text" id="searchInput" placeholder="Projekt suchen…">
+      </div>
+      <div class="filters" id="filterChips">
+        <div class="filter-chip active" data-filter="Alle">Alle</div>
+        <div class="filter-chip" data-filter="Anfänger">Anfänger</div>
+        <div class="filter-chip" data-filter="Mittel">Mittel</div>
+        <div class="filter-chip" data-filter="Fortgeschritten">Fortgeschritten</div>
+        <div class="filter-chip" data-filter="favoriten">★ Favoriten</div>
+      </div>
+    </div>
+
+    <div class="project-grid" id="projectGrid"></div>
+
+    <div class="lesson-detail glass" id="lessonDetail"></div>
+  </div>
+</section>
+
+<!-- ============ ÜBUNGEN ============ -->
+<section class="section" id="uebungen">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Übungen</div>
+      <h2>Interaktive Übungen</h2>
+      <p>Beantworte Fragen, ordne Werkzeuge zu und erhalte sofortiges Feedback.</p>
+    </div>
+
+    <div class="exercise-tabs">
+      <div class="ex-tab active" data-tab="mc">Multiple Choice</div>
+      <div class="ex-tab" data-tab="match">Zuordnung (Drag & Drop)</div>
+    </div>
+
+    <div class="ex-pane active" id="pane-mc">
+      <div id="mcQuestions"></div>
+    </div>
+
+    <div class="ex-pane" id="pane-match">
+      <div class="glass" style="padding:32px;">
+        <p style="margin-bottom:24px;color:var(--text-1);">Ziehe jedes Werkzeug auf die passende Beschreibung — oder tippe zuerst das Werkzeug und dann das Ziel an (auch per Touch nutzbar).</p>
+        <div class="match-wrap">
+          <div class="match-col">
+            <h4>Werkzeuge</h4>
+            <div id="matchTools"></div>
+          </div>
+          <div class="match-col">
+            <h4>Beschreibungen</h4>
+            <div id="matchTargets"></div>
+          </div>
+        </div>
+        <div style="margin-top:20px;display:flex;justify-content:space-between;align-items:center;">
+          <span id="matchStatus" style="font-size:.85rem;color:var(--text-2);">0 / 5 richtig zugeordnet</span>
+          <button class="btn btn-ghost btn-sm" id="matchReset">Zurücksetzen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="section" id="quiz">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Quiz</div>
+      <h2>Teste dein Wissen — 20 Fragen</h2>
+      <p>Schließe das Quiz ab und erhalte Punkte, Prozent, Bewertung und Verbesserungsvorschläge.</p>
+    </div>
+
+    <div class="quiz-box glass" id="quizBox">
+      <div class="quiz-meta">
+        <span id="quizCounter">Frage 1 / 20</span>
+        <span id="quizScoreLive">0 Punkte</span>
+      </div>
+      <div class="quiz-progress-track"><div class="quiz-progress-fill" id="quizProgressFill"></div></div>
+      <div id="quizQuestionArea"></div>
+
+      <div class="quiz-result" id="quizResult">
+        <div class="eyebrow" style="justify-content:center;">Ergebnis</div>
+        <div class="quiz-score" id="quizScoreFinal">0%</div>
+        <p id="quizRating" style="font-weight:700;font-size:1.1rem;"></p>
+        <div class="quiz-bar-row">
+          <div class="hero-stat"><strong id="quizPointsFinal">0</strong><span>von 20 Punkten</span></div>
+          <div class="hero-stat"><strong id="quizCorrectFinal">0</strong><span>richtige Antworten</span></div>
+        </div>
+        <p id="quizTip" style="color:var(--text-1);max-width:500px;margin:0 auto 24px;"></p>
+        <button class="btn btn-primary" id="quizRestart">Quiz wiederholen</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FORTSCHRITT ============ -->
+<section class="section" id="fortschritt">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Fortschritt</div>
+      <h2>Dein Lernfortschritt</h2>
+      <p>Alle Daten werden lokal in deinem Browser gespeichert (Local Storage) — niemand anderes sieht sie.</p>
+    </div>
+
+    <div class="progress-grid">
+      <div class="glass progress-card">
+        <div class="ring-wrap">
+          <div class="ring">
+            <svg viewBox="0 0 140 140" width="130" height="130">
+              <defs>
+                <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#3b82f6"/>
+                  <stop offset="100%" stop-color="#22d3ee"/>
+                </linearGradient>
+              </defs>
+              <circle class="ring-track" cx="70" cy="70" r="60"/>
+              <circle class="ring-fill" id="ringFill" cx="70" cy="70" r="60" stroke-dasharray="377" stroke-dashoffset="377"/>
+            </svg>
+            <div class="ring-label" id="ringLabel">0%</div>
+          </div>
+          <div>
+            <h3 style="font-size:1.2rem;margin-bottom:8px;">Gesamtfortschritt</h3>
+            <p style="color:var(--text-1);font-size:.88rem;">Projekte abgeschlossen, Quiz absolviert und Lernzeit zusammen ergeben deinen Fortschritt.</p>
+          </div>
+        </div>
+        <div class="unlock-list" id="unlockList"></div>
+      </div>
+
+      <div class="glass progress-card">
+        <h3 style="font-size:1.05rem;margin-bottom:6px;">Abzeichen</h3>
+        <p style="color:var(--text-2);font-size:.82rem;margin-bottom:6px;">Lernzeit: <strong id="learnTime" style="color:var(--teal-soft);">0 Min.</strong></p>
+        <div class="badges-grid" id="badgesGrid"></div>
+        <button class="btn btn-ghost btn-sm" style="margin-top:20px;width:100%;" id="resetProgressBtn">Fortschritt zurücksetzen</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="section" id="faq">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">FAQ</div>
+      <h2>Häufige Fragen</h2>
+    </div>
+    <div class="accordion glass" id="faqAccordion" style="background:transparent;border:none;box-shadow:none;backdrop-filter:none;"></div>
+  </div>
+</section>
+
+<!-- ============ KONTAKT ============ -->
+<section class="section" id="kontakt">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Kontakt</div>
+      <h2>Fragen oder Feedback?</h2>
+      <p>Schreib uns — wir antworten in der Regel innerhalb von 24 Stunden.</p>
+    </div>
+    <div class="contact-grid">
+      <form class="glass" style="padding:32px;" id="contactForm">
+        <div class="form-row">
+          <label for="cName">Name</label>
+          <input type="text" id="cName" required placeholder="Dein Name">
+        </div>
+        <div class="form-row">
+          <label for="cEmail">E-Mail</label>
+          <input type="email" id="cEmail" required placeholder="du@beispiel.de">
+        </div>
+        <div class="form-row">
+          <label for="cMsg">Nachricht</label>
+          <textarea id="cMsg" rows="5" required placeholder="Deine Nachricht…"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Nachricht senden</button>
+      </form>
+      <div>
+        <div class="glass contact-card">
+          <div class="contact-info-row"><span class="ic">📍</span><div><strong>Standort</strong><p style="color:var(--text-2);font-size:.88rem;">Online — weltweit erreichbar</p></div></div>
+          <div class="contact-info-row"><span class="ic">✉️</span><div><strong>E-Mail</strong><p style="color:var(--text-2);font-size:.88rem;">hello@fusionlab.example</p></div></div>
+          <div class="contact-info-row"><span class="ic">⏱️</span><div><strong>Antwortzeit</strong><p style="color:var(--text-2);font-size:.88rem;">In der Regel unter 24 Std.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div class="logo" style="margin-bottom:14px;"><span class="logo-mark">F</span>FusionLab</div>
+        <p style="color:var(--text-2);font-size:.88rem;max-width:280px;">Die moderne Lernplattform für 3D-Design und 3D-Druck mit Fusion 360 — Schritt für Schritt zum eigenen Modell.</p>
+        <div class="social-row" style="margin-top:18px;">
+          <a href="#" target="_blank" rel="noopener" data-tooltip="GitHub">🐙</a>
+          <a href="#" target="_blank" rel="noopener" data-tooltip="YouTube">▶️</a>
+          <a href="#" target="_blank" rel="noopener" data-tooltip="Instagram">📷</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Lernen</h4>
+        <a href="#grundlagen">Grundlagen</a>
+        <a href="#projekte">Projekte</a>
+        <a href="#uebungen">Übungen</a>
+        <a href="#quiz">Quiz</a>
+      </div>
+      <div class="footer-col">
+        <h4>Plattform</h4>
+        <a href="#fortschritt">Fortschritt</a>
+        <a href="#faq">FAQ</a>
+        <a href="#kontakt">Kontakt</a>
+      </div>
+      <div class="footer-col">
+        <h4>Rechtliches</h4>
+        <a href="#" id="impressumLink">Impressum</a>
+        <a href="#" id="datenschutzLink">Datenschutz</a>
+        <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year"></span> FusionLab. Alle Rechte vorbehalten.</span>
+      <span>Gemacht mit 🩵 für angehende 3D-Designer:innen.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ================================================================
+   FUSIONLAB — script.js (inline)
+   Struktur:
+   1) Daten (Projekte, Grundlagen, Quiz, Übungen, FAQ)
+   2) Hilfsfunktionen (Storage, Toast)
+   3) Navigation / Scroll-Effekte
+   4) Partikel-Hintergrund
+   5) Projekte rendern, filtern, suchen, Favoriten
+   6) Lektion / Akkordeon
+   7) Übungen (Multiple Choice + Drag&Drop)
+   8) Quiz-Engine
+   9) Fortschritt-Dashboard
+   10) FAQ-Akkordeon
+   11) Kontaktformular
+   ================================================================ */
+
+/* ---------- 1) DATEN ---------- */
+const PROJECTS = [
+  { id:'box', title:'Kleine Aufbewahrungsbox', icon:'📦', diff:'Anfänger', time:'45 Min', material:'PLA',
+    goal:'Du lernst, ein einfaches Behälterobjekt mit Skizze, Extrusion, Abrundung und Aushöhlung zu konstruieren.',
+    skills:['Skizzen','Extrusion','Abrunden','Aushöhlen','Maße'],
+    steps:[
+      'Neue Skizze auf der XY-Ebene erstellen und ein Rechteck mit bemaßten Kanten zeichnen.',
+      'Skizze um die gewünschte Höhe extrudieren (Boss-Extrusion).',
+      'Mit dem Fillet-Werkzeug die vertikalen Kanten abrunden.',
+      'Mit Shell den Körper aushöhlen und eine Wandstärke von 2 mm festlegen.',
+      'Maße final prüfen und für den 3D-Druck exportieren.'
+    ],
+    tip:'Bemaße immer zuerst die Skizze vollständig — eine "voll definierte" Skizze verhindert spätere Verformungsfehler.',
+    error:'Häufiger Fehler: Die Wandstärke beim Shell-Befehl wird zu dünn gewählt und bricht beim Druck.'
+  },
+  { id:'lego', title:'LEGO-Stein', icon:'🧱', diff:'Mittel', time:'60 Min', material:'PLA / PETG',
+    goal:'Du übst präzises, parametrisches Konstruieren mit exakten Maßen, Mustern und Wiederverwendbarkeit.',
+    skills:['Rechtecke','Kreise','Muster (Pattern)','Präzise Maße','Parametrisches Design'],
+    steps:[
+      'Grundkörper als Rechteck mit LEGO-Standardmaßen (8x16 mm Raster) skizzieren und extrudieren.',
+      'Einen Nibb (Kreis) oben skizzieren und extrudieren.',
+      'Mit Rectangular Pattern den Nibb über das gesamte Raster vervielfältigen.',
+      'Parameter (Benutzerparameter) für Rastermaß und Höhe anlegen, um das Modell skalierbar zu machen.',
+      'Passgenauigkeit über Toleranzwerte in den Parametern feinjustieren.'
+    ],
+    tip:'Nutze Benutzerparameter von Anfang an — so kannst du später die Steingröße mit einem Klick ändern.',
+    error:'Häufiger Fehler: Zu enge Toleranzen führen dazu, dass gedruckte Steine nicht mehr zusammenpassen.'
+  },
+  { id:'bottle', title:'Flasche', icon:'🍶', diff:'Fortgeschritten', time:'90 Min', material:'PETG',
+    goal:'Du lernst Rotationskörper, Übergangsformen, Aushöhlung und ein einfaches Gewinde zu erstellen.',
+    skills:['Revolve','Loft','Shell','Gewinde','Rundungen'],
+    steps:[
+      'Profil-Skizze der halben Flaschensilhouette auf der Mittelachse zeichnen.',
+      'Mit Revolve das Profil um 360° zu einem Rotationskörper drehen.',
+      'Flaschenhals separat skizzieren und mit Loft sauber an den Korpus anschließen.',
+      'Mit Shell den Innenraum aushöhlen, Bodenöffnung berücksichtigen.',
+      'Über "Thread" ein Gewinde am Flaschenhals hinzufügen und Kanten verrunden.'
+    ],
+    tip:'Beim Revolve-Profil immer exakt auf der Rotationsachse beginnen, sonst entstehen Lücken im Modell.',
+    error:'Häufiger Fehler: Das Gewinde wird vor dem Shell-Befehl erstellt, wodurch es beim Aushöhlen verloren geht.'
+  },
+  { id:'icecube', title:'Eiswürfelform', icon:'🧊', diff:'Mittel', time:'50 Min', material:'Silikon-Resin / PLA (Negativform)',
+    goal:'Du erstellst mehrere identische Vertiefungen mit Mustern, Verrundungen und flexiblen Formen.',
+    skills:['Mehrere Vertiefungen','Pattern','Fillets','Flexible Formen','Export für 3D-Druck'],
+    steps:[
+      'Grundplatte als Rechteck skizzieren und extrudieren.',
+      'Eine einzelne Würfel-Vertiefung mit Cut-Extrusion erstellen.',
+      'Mit Rectangular Pattern mehrere Vertiefungen gleichmäßig anordnen.',
+      'Alle Innenkanten mit Fillet verrunden, damit Eiswürfel sich leicht lösen.',
+      'Modell als STL für den 3D-Druck exportieren und Druckeinstellungen prüfen.'
+    ],
+    tip:'Runde alle Innenkanten der Vertiefungen ab — das erleichtert später das Entformen erheblich.',
+    error:'Häufiger Fehler: Zu steile, ungerundete Wände erschweren das Lösen des fertigen Objekts aus der Form.'
+  },
+  { id:'keychain', title:'Schlüsselanhänger', icon:'🔑', diff:'Anfänger', time:'30 Min', material:'PLA',
+    goal:'Du lernst, Text einzufügen, eine Bohrung zu erstellen und einfache Formen zu kombinieren.',
+    skills:['Text','Bohrung','Formen','Export'],
+    steps:[
+      'Grundform (z. B. abgerundetes Rechteck) skizzieren und extrudieren.',
+      'Mit dem Text-Werkzeug einen Namen oder Symbol auf die Oberfläche prägen.',
+      'Eine kreisrunde Bohrung für den Schlüsselring mit dem Hole-Befehl hinzufügen.',
+      'Kanten leicht verrunden, damit der Anhänger angenehm in der Hand liegt.',
+      'Als STL exportieren und Druckorientierung für beste Textqualität wählen.'
+    ],
+    tip:'Pos. Text als Emboss statt Engrave wählen, wenn er später lackiert oder hervorgehoben werden soll.',
+    error:'Häufiger Fehler: Die Bohrung wird zu nah am Rand platziert und reißt beim Druck aus.'
+  },
+  { id:'pot', title:'Pflanzentopf', icon:'🪴', diff:'Fortgeschritten', time:'75 Min', material:'PETG',
+    goal:'Du kombinierst Rotationskörper, Aushöhlung, Drainagelöcher und dekorative Muster zu einem fertigen Produkt.',
+    skills:['Revolve','Shell','Drainagelöcher','Muster'],
+    steps:[
+      'Profil des Topfes skizzieren (konische Form) und mit Revolve rotieren.',
+      'Mit Shell den Topf aushöhlen und Wandstärke festlegen.',
+      'Mehrere Drainagelöcher im Boden mit Cut-Extrusion und Circular Pattern erstellen.',
+      'Ein dekoratives Muster auf der Außenwand mit Emboss oder Cut Pattern hinzufügen.',
+      'Modell prüfen, Überhänge für FDM-Druck minimieren und exportieren.'
+    ],
+    tip:'Plane Drainagelöcher bereits in der ersten Skizze ein, damit das Pattern später sauber sitzt.',
+    error:'Häufiger Fehler: Zu steile Wandwinkel erzeugen Überhänge, die beim FDM-Druck Stützstrukturen benötigen.'
+  }
+];
+
+const BASICS = [
+  { id:'sketch', title:'Skizzieren', icon:'✏️', diff:'Anfänger', time:'10 Min', material:'–',
+    goal:'Grundlage jedes Modells: Linien, Kreise und Maße auf einer 2D-Ebene definieren.',
+    skills:['Linien','Kreise','Bemaßung','Beschränkungen'],
+    steps:['Ebene wählen und Skizzenmodus öffnen.','Geometrie mit Linie/Kreis/Rechteck zeichnen.','Maße über "Bemaßung" hinzufügen.','Skizze beenden, sobald sie vollständig (grün) definiert ist.'],
+    tip:'Eine voll bemaßte Skizze (schwarz statt blau) verhindert spätere Verformungsfehler.',
+    error:'Häufiger Fehler: Unterdefinierte Skizzen führen zu unvorhersehbarem Verhalten beim Bearbeiten.'
+  },
+  { id:'extrude', title:'Extrusion', icon:'⬆️', diff:'Anfänger', time:'8 Min', material:'–',
+    goal:'Aus einer 2D-Skizze einen 3D-Körper erzeugen, indem sie entlang einer Achse gezogen wird.',
+    skills:['Boss-Extrusion','Cut-Extrusion','Richtung','Symmetrie'],
+    steps:['Skizze auswählen.','Extrude-Befehl öffnen.','Höhe und Richtung festlegen.','Operation (Join/Cut/Neuer Körper) wählen.'],
+    tip:'Mit "Symmetrisch" extrudierst du gleichmäßig in beide Richtungen — praktisch für mittige Bauteile.',
+    error:'Häufiger Fehler: Falsche Operation gewählt (Join statt Cut) — das Modell wächst statt sich auszuhöhlen.'
+  },
+  { id:'fillet', title:'Abrunden (Fillet)', icon:'🟦', diff:'Anfänger', time:'5 Min', material:'–',
+    goal:'Kanten verrunden, um Spannungsspitzen zu reduzieren und die Druckbarkeit zu verbessern.',
+    skills:['Kantenauswahl','Radius','Variable Fillets'],
+    steps:['Kante(n) im 3D-Modell auswählen.','Fillet-Befehl öffnen.','Radius festlegen.','Vorschau prüfen und bestätigen.'],
+    tip:'Kleine Radien zuerst testen — zu große Fillets können benachbarte Flächen überlappen lassen.',
+    error:'Häufiger Fehler: Fillet schlägt fehl, weil der Radius größer ist als die angrenzende Fläche.'
+  },
+  { id:'shell', title:'Aushöhlen (Shell)', icon:'🥚', diff:'Mittel', time:'7 Min', material:'–',
+    goal:'Einen massiven Körper in eine hohle Schale mit definierter Wandstärke umwandeln.',
+    skills:['Wandstärke','Flächenauswahl','Materialersparnis'],
+    steps:['Körper auswählen.','Shell-Befehl öffnen.','Zu entfernende Fläche(n) wählen (z. B. Deckel).','Wandstärke eingeben und bestätigen.'],
+    tip:'Mindestens 1,2–2 mm Wandstärke für stabile FDM-Drucke einplanen.',
+    error:'Häufiger Fehler: Zu dünne Wände (unter 1 mm) brechen leicht und sind schwer zu drucken.'
+  },
+  { id:'revolve', title:'Revolve (Rotation)', icon:'🌀', diff:'Mittel', time:'9 Min', material:'–',
+    goal:'Rotationssymmetrische Objekte wie Flaschen oder Töpfe aus einem halben Profil erzeugen.',
+    skills:['Profilskizze','Rotationsachse','360°/Teilrotation'],
+    steps:['Halbes Profil entlang einer Achse skizzieren.','Revolve-Befehl öffnen.','Achse und Winkel (z. B. 360°) festlegen.','Ergebnis prüfen und bestätigen.'],
+    tip:'Das Profil muss exakt an der Rotationsachse beginnen oder enden, sonst entsteht eine Lücke.',
+    error:'Häufiger Fehler: Profil überschneidet die Achse statt sie zu berühren — Fehlermeldung beim Revolve.'
+  },
+  { id:'pattern', title:'Pattern (Muster)', icon:'🔳', diff:'Mittel', time:'8 Min', material:'–',
+    goal:'Geometrie effizient vervielfältigen — rechteckig, kreisförmig oder entlang einer Kurve.',
+    skills:['Rectangular Pattern','Circular Pattern','Abstände','Anzahl'],
+    steps:['Zu vervielfältigendes Element auswählen.','Pattern-Typ wählen (rechteckig/kreisförmig).','Richtung(en), Anzahl und Abstand festlegen.','Vorschau prüfen und bestätigen.'],
+    tip:'Nutze Parameter für Anzahl und Abstand, um das Muster später flexibel anzupassen.',
+    error:'Häufiger Fehler: Überlappende Kopien durch zu geringen Abstand führen zu Geometriefehlern.'
+  }
+];
+
+const QUIZ = [
+  {q:'Was ist eine "Skizze" in Fusion 360?',o:['Ein 3D-Volumenkörper','Eine 2D-Zeichnung als Basis für Features','Ein Rendering-Modus','Ein Material-Preset'],a:1},
+  {q:'Wofür wird die Extrusion verwendet?',o:['Um Text zu formatieren','Um eine 2D-Skizze in einen 3D-Körper umzuwandeln','Um Farben zuzuweisen','Um Dateien zu exportieren'],a:1},
+  {q:'Was bewirkt der Fillet-Befehl?',o:['Kanten werden abgerundet','Flächen werden gefärbt','Der Körper wird ausgehöhlt','Eine Skizze wird gelöscht'],a:0},
+  {q:'Wozu dient der Shell-Befehl?',o:['Zum Verbinden zweier Körper','Zum Aushöhlen eines Körpers mit definierter Wandstärke','Zum Skalieren des Modells','Zum Erstellen einer Bohrung'],a:1},
+  {q:'Was erzeugt der Revolve-Befehl?',o:['Eine flache Fläche','Einen Rotationskörper aus einem Profil','Ein Textobjekt','Eine Baugruppe'],a:1},
+  {q:'Wofür eignet sich ein Rectangular Pattern?',o:['Zum Drehen eines Objekts','Zum gleichmäßigen Vervielfältigen von Geometrie in Reihen','Zum Aushöhlen','Zum Abrunden'],a:1},
+  {q:'Welches Dateiformat wird typischerweise für den 3D-Druck exportiert?',o:['DOCX','STL','MP3','XLSX'],a:1},
+  {q:'Was beschreibt "parametrisches Design"?',o:['Design ohne jegliche Maße','Modelle, die über Parameter steuerbar/anpassbar sind','Nur Freihandzeichnungen','Ein Rendering-Stil'],a:1},
+  {q:'Was passiert, wenn eine Skizze "voll definiert" ist?',o:['Sie wird automatisch gelöscht','Alle Geometrie ist eindeutig durch Maße/Beschränkungen festgelegt','Sie kann nicht mehr extrudiert werden','Sie wird transparent'],a:1},
+  {q:'Welches Werkzeug nutzt man für ein Schraubgewinde?',o:['Fillet','Thread','Shell','Pattern'],a:1},
+  {q:'Wofür steht "Loft" in Fusion 360?',o:['Übergang zwischen zwei unterschiedlichen Profilen','Eine Farbzuweisung','Eine Bemaßungsmethode','Ein Speicherformat'],a:0},
+  {q:'Was ist der Unterschied zwischen Join und Cut bei einer Extrusion?',o:['Es gibt keinen Unterschied','Join fügt Material hinzu, Cut entfernt Material','Cut fügt Material hinzu, Join entfernt es','Beides färbt das Modell'],a:1},
+  {q:'Wozu dient ein Benutzerparameter?',o:['Um das Modell zu rendern','Um Maße zentral steuerbar und wiederverwendbar zu machen','Um die Ansicht zu drehen','Um Texte zu formatieren'],a:1},
+  {q:'Welche minimale Wandstärke ist für stabile FDM-Drucke empfehlenswert?',o:['0,1 mm','etwa 1,2–2 mm','10 mm','Es gibt keine Empfehlung'],a:1},
+  {q:'Was sollte man bei Überhängen im FDM-Druck beachten?',o:['Sie sind immer unproblematisch','Sie benötigen oft Stützstrukturen oder flachere Winkel','Sie verbessern automatisch die Stabilität','Sie werden vom Drucker ignoriert'],a:1},
+  {q:'Wofür wird der Hole-Befehl verwendet?',o:['Zum Erstellen präziser Bohrungen','Zum Verbinden von Bauteilen','Zum Abrunden von Kanten','Zum Skalieren'],a:0},
+  {q:'Was bewirkt "Circular Pattern"?',o:['Vervielfältigung von Geometrie kreisförmig um eine Achse','Erstellung eines Kreises in der Skizze','Drehung der gesamten Ansicht','Export als rundes Bauteil'],a:0},
+  {q:'Welche Achse braucht ein Revolve-Befehl zwingend?',o:['Keine','Eine Rotationsachse','Eine Skalierungsachse','Eine Texturachse'],a:1},
+  {q:'Warum sollten Innenkanten einer Negativform verrundet werden?',o:['Aus rein optischen Gründen','Um das spätere Entformen zu erleichtern','Weil es Material spart','Weil scharfe Kanten verboten sind'],a:1},
+  {q:'Was ist beim Embossen von Text auf einer gekrümmten Fläche zu beachten?',o:['Nichts, es funktioniert immer gleich','Die Fläche muss für die Textprojektion geeignet gewählt werden','Text kann nur auf ebenen Flächen existieren','Embossen funktioniert nur bei Kreisen'],a:1}
+];
+
+const MATCH_PAIRS = [
+  {tool:'Fillet', desc:'Rundet ausgewählte Kanten eines Körpers ab'},
+  {tool:'Shell', desc:'Höhlt einen Körper mit definierter Wandstärke aus'},
+  {tool:'Revolve', desc:'Erzeugt Rotationskörper aus einem Profil'},
+  {tool:'Pattern', desc:'Vervielfältigt Geometrie gleichmäßig'},
+  {tool:'Extrude', desc:'Wandelt eine Skizze in einen 3D-Körper um'}
+];
+
+const FAQS = [
+  {q:'Brauche ich Vorkenntnisse, um hier zu starten?',a:'Nein. Die Grundlagen-Sektion erklärt jedes Werkzeug von Null an — du brauchst lediglich Fusion 360 installiert (kostenlose Privatlizenz verfügbar).'},
+  {q:'Ist Fusion 360 kostenlos nutzbar?',a:'Autodesk bietet eine kostenlose Privatlizenz für nicht-kommerzielle Nutzung an. Für kommerzielle Projekte ist ein kostenpflichtiges Abo nötig.'},
+  {q:'Welcher 3D-Drucker eignet sich für die Projekte?',a:'Alle Projekte sind für gängige FDM-Drucker (z. B. PLA/PETG) ausgelegt. Achte bei Überhängen ggf. auf Stützstrukturen.'},
+  {q:'Wird mein Fortschritt gespeichert, wenn ich den Browser schließe?',a:'Ja, dein Fortschritt wird im Local Storage deines Browsers gespeichert und bleibt erhalten, solange du den Speicher nicht manuell löschst.'},
+  {q:'Kann ich die Modelle kommerziell nutzen?',a:'Die Lerninhalte sind für den persönlichen Gebrauch gedacht. Prüfe bei kommerzieller Nutzung zusätzlich die Lizenzbedingungen deiner Fusion-360-Lizenz.'}
+];
+
+/* ---------- 2) HILFSFUNKTIONEN ---------- */
+const STORAGE_KEY = 'fusionlab_progress_v1';
+function loadProgress(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return { completedProjects:[], favorites:[], quizDone:false, quizScore:0, learnMinutes:0, exercisesDone:0 };
+}
+function saveProgress(p){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); }catch(e){}
+}
+let progress = loadProgress();
+
+let toastTimer;
+function showToast(msg, type){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = type==='error' ? 'rgba(248,113,113,0.15)' : 'rgba(34,211,238,0.15)';
+  t.style.border = '1px solid ' + (type==='error' ? 'rgba(248,113,113,.5)' : 'rgba(34,211,238,.5)');
+  t.style.color = type==='error' ? '#fca5a5' : '#a5f3fc';
+  t.style.backdropFilter = 'blur(14px)';
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+/* ---------- 3) NAVIGATION / SCROLL ---------- */
+const navbar = document.getElementById('navbar');
+const scrollProgress = document.getElementById('scrollProgress');
+const navToggle = document.getElementById('navToggle');
+const navLinks = document.getElementById('navLinks');
+
+window.addEventListener('scroll', ()=>{
+  navbar.classList.toggle('scrolled', window.scrollY > 30);
+  const h = document.documentElement;
+  const pct = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+  scrollProgress.style.width = pct + '%';
+  revealOnScroll();
+});
+
+navToggle.addEventListener('click', ()=> navLinks.classList.toggle('open'));
+document.querySelectorAll('.nav-link').forEach(l=>{
+  l.addEventListener('click', ()=> navLinks.classList.remove('open'));
+});
+
+const sections = document.querySelectorAll('section[id], header[id]');
+const navLinkEls = document.querySelectorAll('.nav-link');
+function setActiveNav(){
+  let current = 'home';
+  sections.forEach(sec=>{
+    const top = sec.offsetTop - 130;
+    if(window.scrollY >= top) current = sec.id;
+  });
+  navLinkEls.forEach(l=>{
+    l.classList.toggle('active', l.getAttribute('href') === '#'+current);
+  });
+}
+window.addEventListener('scroll', setActiveNav);
+
+/* reveal on scroll for cards */
+function revealOnScroll(){
+  document.querySelectorAll('.project-card:not(.reveal), .reveal-up:not(.in)').forEach(el=>{
+    const rect = el.getBoundingClientRect();
+    if(rect.top < window.innerHeight - 80){
+      el.classList.add('reveal'); el.classList.add('in');
+    }
+  });
+}
+
+/* ---------- 4) PARTIKEL-HINTERGRUND ---------- */
+(function particles(){
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let w,h,particlesArr;
+  function resize(){
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+  function init(){
+    resize();
+    const count = Math.min(70, Math.floor(w/22));
+    particlesArr = Array.from({length:count}, ()=>({
+      x:Math.random()*w, y:Math.random()*h,
+      r:Math.random()*1.6+0.4,
+      vx:(Math.random()-0.5)*0.25, vy:(Math.random()-0.5)*0.25,
+      hue: Math.random()>0.5 ? '59,130,246' : '34,211,238'
+    }));
+  }
+  function tick(){
+    ctx.clearRect(0,0,w,h);
+    particlesArr.forEach(p=>{
+      p.x += p.vx; p.y += p.vy;
+      if(p.x<0) p.x=w; if(p.x>w) p.x=0;
+      if(p.y<0) p.y=h; if(p.y>h) p.y=0;
+      ctx.beginPath();
+      ctx.fillStyle = `rgba(${p.hue},0.55)`;
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fill();
+    });
+    requestAnimationFrame(tick);
+  }
+  window.addEventListener('resize', resize);
+  init(); tick();
+})();
+
+/* ---------- 5) PROJEKTE / GRUNDLAGEN RENDERN ---------- */
+function diffTagClass(diff){ return 'tag diff-' + diff; }
+
+function cardTemplate(item, isFavoritable){
+  const isFav = progress.favorites.includes(item.id);
+  return `
+  <div class="project-card glass" data-id="${item.id}" data-diff="${item.diff}" data-title="${item.title.toLowerCase()}">
+    <div class="project-thumb">
+      <span>${item.icon}</span>
+      ${isFavoritable ? `<button class="fav-btn ${isFav?'active':''}" data-fav="${item.id}" data-tooltip="Favorit">${isFav?'★':'☆'}</button>` : ''}
+    </div>
+    <div class="project-body">
+      <h3>${item.title}</h3>
+      <div class="project-meta">
+        <span class="${diffTagClass(item.diff)}">${item.diff}</span>
+        <span class="tag">⏱ ${item.time}</span>
+        <span class="tag">🧵 ${item.material}</span>
+      </div>
+      <p class="project-goals">${item.goal}</p>
+      <div class="skill-pills">${item.skills.map(s=>`<span class="skill-pill">${s}</span>`).join('')}</div>
+      <div class="project-footer">
+        <button class="btn btn-primary btn-sm" data-open="${item.id}">Anleitung öffnen</button>
+        <button class="btn btn-ghost btn-sm" data-download="${item.title}">⬇ Download</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+const basicsGrid = document.getElementById('basicsGrid');
+basicsGrid.innerHTML = BASICS.map(b=>cardTemplate(b,false)).join('');
+
+const projectGrid = document.getElementById('projectGrid');
+function renderProjects(list){
+  projectGrid.innerHTML = list.map(p=>cardTemplate(p,true)).join('');
+  setTimeout(revealOnScroll, 30);
+}
+renderProjects(PROJECTS);
+
+/* open lesson detail */
+const lessonDetail = document.getElementById('lessonDetail');
+function openLesson(id){
+  const item = [...PROJECTS, ...BASICS].find(x=>x.id===id);
+  if(!item) return;
+  lessonDetail.innerHTML = `
+    <span class="${diffTagClass(item.diff)}" style="margin-bottom:10px;display:inline-block;">${item.diff}</span>
+    <h3>${item.icon} ${item.title}</h3>
+    <p class="lesson-sub">Ziel: ${item.goal}</p>
+    <div class="lesson-grid">
+      <div class="info-box"><h4>Benötigte Werkzeuge</h4><div class="skill-pills">${item.skills.map(s=>`<span class="skill-pill">${s}</span>`).join('')}</div></div>
+      <div class="info-box"><h4>Geschätzte Zeit</h4><p>${item.time}</p></div>
+      <div class="info-box"><h4>Material</h4><p>${item.material}</p></div>
+    </div>
+    <h4 style="margin-top:28px;margin-bottom:6px;color:var(--teal-soft);text-transform:uppercase;font-size:.8rem;letter-spacing:.08em;">Schritt-für-Schritt-Anleitung</h4>
+    <div class="steps">
+      ${item.steps.map((s,i)=>`<div class="step"><div class="step-num">${i+1}</div><div>${s}</div></div>`).join('')}
+    </div>
+    <div class="lesson-grid">
+      <div class="info-box tip"><h4>💡 Tipp</h4><p>${item.tip}</p></div>
+      <div class="info-box error"><h4>⚠️ Häufiger Fehler</h4><p>${item.error}</p></div>
+    </div>
+    <div class="info-box" style="margin-top:16px;"><h4>Zusammenfassung</h4><p>Du hast die wichtigsten Schritte für „${item.title}" kennengelernt. Markiere das Projekt als abgeschlossen, um deinen Fortschritt zu speichern.</p></div>
+    <div style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;">
+      <button class="btn btn-primary" id="markDoneBtn" data-mark="${item.id}">${progress.completedProjects.includes(item.id) ? '✓ Abgeschlossen' : 'Als abgeschlossen markieren'}</button>
+      <button class="btn btn-ghost" id="closeLessonBtn">Schließen</button>
+    </div>
+  `;
+  lessonDetail.classList.add('open');
+  lessonDetail.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+document.addEventListener('click', (e)=>{
+  const openBtn = e.target.closest('[data-open]');
+  if(openBtn){ openLesson(openBtn.dataset.open); return; }
+
+  const favBtn = e.target.closest('[data-fav]');
+  if(favBtn){
+    const id = favBtn.dataset.fav;
+    const idx = progress.favorites.indexOf(id);
+    if(idx>-1){ progress.favorites.splice(idx,1); favBtn.classList.remove('active'); favBtn.textContent='☆'; }
+    else { progress.favorites.push(id); favBtn.classList.add('active'); favBtn.textContent='★'; }
+    saveProgress(progress);
+    showToast(idx>-1 ? 'Aus Favoriten entfernt' : 'Zu Favoriten hinzugefügt');
+    return;
+  }
+
+  const dlBtn = e.target.closest('[data-download]');
+  if(dlBtn){
+    showToast('Download gestartet: ' + dlBtn.dataset.download + '.stl');
+    return;
+  }
+
+  const markBtn = e.target.closest('[data-mark]');
+  if(markBtn){
+    const id = markBtn.dataset.mark;
+    if(!progress.completedProjects.includes(id)){
+      progress.completedProjects.push(id);
+      progress.learnMinutes += 20;
+      saveProgress(progress);
+      markBtn.textContent = '✓ Abgeschlossen';
+      showToast('Projekt als abgeschlossen markiert 🎉');
+      renderProgressDashboard();
+    }
+    return;
+  }
+
+  if(e.target.id === 'closeLessonBtn'){
+    lessonDetail.classList.remove('open');
+  }
+});
+
+/* search + filter */
+const searchInput = document.getElementById('searchInput');
+const filterChips = document.getElementById('filterChips');
+let activeFilter = 'Alle';
+function applyFilters(){
+  const q = searchInput.value.trim().toLowerCase();
+  let list = PROJECTS.filter(p=>p.title.toLowerCase().includes(q));
+  if(activeFilter === 'favoriten'){
+    list = list.filter(p=>progress.favorites.includes(p.id));
+  } else if(activeFilter !== 'Alle'){
+    list = list.filter(p=>p.diff === activeFilter);
+  }
+  renderProjects(list);
+}
+searchInput.addEventListener('input', applyFilters);
+filterChips.addEventListener('click', (e)=>{
+  const chip = e.target.closest('.filter-chip');
+  if(!chip) return;
+  filterChips.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  chip.classList.add('active');
+  activeFilter = chip.dataset.filter;
+  applyFilters();
+});
+
+/* ---------- 7) ÜBUNGEN ---------- */
+const exTabs = document.querySelectorAll('.ex-tab');
+exTabs.forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    exTabs.forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    document.querySelectorAll('.ex-pane').forEach(p=>p.classList.remove('active'));
+    document.getElementById('pane-'+tab.dataset.tab).classList.add('active');
+  });
+});
+
+/* Multiple Choice exercise (uses first 5 quiz questions as practice) */
+const mcArea = document.getElementById('mcQuestions');
+const MC_PRACTICE = QUIZ.slice(0,5);
+mcArea.innerHTML = MC_PRACTICE.map((q,qi)=>`
+  <div class="glass mc-question">
+    <p class="q">${qi+1}. ${q.q}</p>
+    <div class="mc-options" data-qindex="${qi}">
+      ${q.o.map((opt,oi)=>`<div class="mc-option" data-oi="${oi}">${opt}</div>`).join('')}
+    </div>
+    <p class="feedback" data-fb="${qi}"></p>
+  </div>
+`).join('');
+
+mcArea.addEventListener('click', (e)=>{
+  const opt = e.target.closest('.mc-option');
+  if(!opt) return;
+  const wrap = opt.closest('.mc-options');
+  if(wrap.dataset.answered) return;
+  wrap.dataset.answered = 'true';
+  const qi = parseInt(wrap.dataset.qindex);
+  const correctIdx = MC_PRACTICE[qi].a;
+  const chosenIdx = parseInt(opt.dataset.oi);
+  [...wrap.children].forEach((c,i)=>{
+    if(i===correctIdx) c.classList.add('correct');
+    else if(i===chosenIdx) c.classList.add('wrong');
+  });
+  const fb = mcArea.querySelector(`[data-fb="${qi}"]`);
+  fb.textContent = chosenIdx===correctIdx ? '✓ Richtig! Gut gemacht.' : '✗ Leider falsch — die richtige Antwort ist grün markiert.';
+  fb.style.color = chosenIdx===correctIdx ? 'var(--success)' : 'var(--danger)';
+  fb.classList.add('show');
+  progress.exercisesDone = Math.min(progress.exercisesDone+1, 999);
+  saveProgress(progress);
+  renderProgressDashboard();
+});
+
+/* Drag & Drop matching exercise */
+const matchTools = document.getElementById('matchTools');
+const matchTargets = document.getElementById('matchTargets');
+const matchStatus = document.getElementById('matchStatus');
+let matchedCount = 0;
+let selectedTool = null;
+
+function shuffle(arr){ return [...arr].sort(()=>Math.random()-0.5); }
+
+function renderMatch(){
+  matchedCount = 0; selectedTool = null;
+  matchStatus.textContent = '0 / 5 richtig zugeordnet';
+  const toolsShuffled = shuffle(MATCH_PAIRS);
+  const targetsShuffled = shuffle(MATCH_PAIRS);
+  matchTools.innerHTML = toolsShuffled.map(p=>`<div class="match-item" draggable="true" data-tool="${p.tool}">${p.tool}</div>`).join('');
+  matchTargets.innerHTML = targetsShuffled.map(p=>`<div class="match-item drop-zone" data-target="${p.tool}">${p.desc}</div>`).join('');
+}
+renderMatch();
+
+document.getElementById('matchReset').addEventListener('click', renderMatch);
+
+/* drag events (desktop) */
+matchTools.addEventListener('dragstart', (e)=>{
+  const item = e.target.closest('.match-item');
+  if(item) e.dataTransfer.setData('text/plain', item.dataset.tool);
+});
+matchTargets.addEventListener('dragover', (e)=>{
+  e.preventDefault();
+  const zone = e.target.closest('.drop-zone');
+  if(zone && !zone.classList.contains('matched')) zone.classList.add('over');
+});
+matchTargets.addEventListener('dragleave', (e)=>{
+  const zone = e.target.closest('.drop-zone');
+  if(zone) zone.classList.remove('over');
+});
+matchTargets.addEventListener('drop', (e)=>{
+  e.preventDefault();
+  const zone = e.target.closest('.drop-zone');
+  if(!zone || zone.classList.contains('matched')) return;
+  zone.classList.remove('over');
+  const tool = e.dataTransfer.getData('text/plain');
+  evaluateMatch(tool, zone);
+});
+
+/* tap-to-match (mobile fallback) */
+matchTools.addEventListener('click', (e)=>{
+  const item = e.target.closest('.match-item');
+  if(!item || item.classList.contains('used')) return;
+  matchTools.querySelectorAll('.match-item').forEach(i=>i.classList.remove('selected'));
+  item.classList.add('selected');
+  selectedTool = item;
+});
+matchTargets.addEventListener('click', (e)=>{
+  const zone = e.target.closest('.drop-zone');
+  if(!zone || zone.classList.contains('matched') || !selectedTool) return;
+  evaluateMatch(selectedTool.dataset.tool, zone, selectedTool);
+});
+
+function evaluateMatch(tool, zone, toolEl){
+  if(tool === zone.dataset.target){
+    zone.classList.add('matched');
+    zone.textContent = '✓ ' + zone.textContent;
+    matchedCount++;
+    matchStatus.textContent = matchedCount + ' / 5 richtig zugeordnet';
+    const el = toolEl || matchTools.querySelector(`[data-tool="${tool}"]`);
+    if(el){ el.classList.add('used'); el.style.opacity = '.3'; el.style.pointerEvents = 'none'; }
+    showToast('Richtig zugeordnet ✓');
+    selectedTool = null;
+    if(matchedCount === MATCH_PAIRS.length){
+      progress.exercisesDone += 1;
+      saveProgress(progress);
+      renderProgressDashboard();
+      showToast('Alle Zuordnungen korrekt! 🎉');
+    }
+  } else {
+    zone.classList.add('over');
+    showToast('Das passt noch nicht — versuch es erneut.', 'error');
+    setTimeout(()=>zone.classList.remove('over'), 400);
+    selectedTool = null;
+  }
+}
+
+/* ---------- 8) QUIZ-ENGINE ---------- */
+let quizIndex = 0;
+let quizScore = 0;
+let quizAnswers = [];
+
+const quizQuestionArea = document.getElementById('quizQuestionArea');
+const quizCounter = document.getElementById('quizCounter');
+const quizScoreLive = document.getElementById('quizScoreLive');
+const quizProgressFill = document.getElementById('quizProgressFill');
+const quizResult = document.getElementById('quizResult');
+
+function renderQuizQuestion(){
+  if(quizIndex >= QUIZ.length){ finishQuiz(); return; }
+  const q = QUIZ[quizIndex];
+  quizCounter.textContent = `Frage ${quizIndex+1} / ${QUIZ.length}`;
+  quizScoreLive.textContent = `${quizScore} Punkte`;
+  quizProgressFill.style.width = (quizIndex/QUIZ.length*100) + '%';
+  quizQuestionArea.innerHTML = `
+    <p class="q" style="font-size:1.15rem;font-weight:700;margin-bottom:20px;">${q.q}</p>
+    <div class="mc-options" id="quizOptions">
+      ${q.o.map((opt,oi)=>`<div class="mc-option" data-oi="${oi}">${opt}</div>`).join('')}
+    </div>
+  `;
+}
+renderQuizQuestion();
+
+quizQuestionArea.addEventListener('click', (e)=>{
+  const opt = e.target.closest('.mc-option');
+  if(!opt) return;
+  const wrap = document.getElementById('quizOptions');
+  if(wrap.dataset.answered) return;
+  wrap.dataset.answered = 'true';
+  const q = QUIZ[quizIndex];
+  const chosen = parseInt(opt.dataset.oi);
+  [...wrap.children].forEach((c,i)=>{
+    if(i===q.a) c.classList.add('correct');
+    else if(i===chosen) c.classList.add('wrong');
+  });
+  if(chosen === q.a) quizScore++;
+  quizAnswers.push(chosen===q.a);
+  quizScoreLive.textContent = `${quizScore} Punkte`;
+  setTimeout(()=>{ quizIndex++; renderQuizQuestion(); }, 750);
+});
+
+function finishQuiz(){
+  quizQuestionArea.innerHTML = '';
+  document.getElementById('quizCounter').parentElement.style.display='none';
+  quizProgressFill.style.width = '100%';
+  const pct = Math.round((quizScore/QUIZ.length)*100);
+  let rating, tip;
+  if(pct>=90){ rating='🏆 Hervorragend!'; tip='Du beherrschst die Grundlagen von Fusion 360 sehr gut — starte jetzt mit den fortgeschrittenen Projekten.'; }
+  else if(pct>=70){ rating='👍 Gut gemacht!'; tip='Solides Wissen! Wiederhole kurz die Themen Shell, Revolve und Pattern, um Lücken zu schließen.'; }
+  else if(pct>=50){ rating='🙂 Solider Start'; tip='Schau dir die Grundlagen-Sektion noch einmal an, besonders Extrusion und Aushöhlen.'; }
+  else { rating='📘 Übung macht den Meister'; tip='Beginne mit den Grundlagen-Karten oben und arbeite dich Schritt für Schritt durch die Projekte.'; }
+
+  document.getElementById('quizScoreFinal').textContent = pct + '%';
+  document.getElementById('quizRating').textContent = rating;
+  document.getElementById('quizPointsFinal').textContent = quizScore;
+  document.getElementById('quizCorrectFinal').textContent = quizScore;
+  document.getElementById('quizTip').textContent = tip;
+  quizResult.classList.add('show');
+
+  progress.quizDone = true;
+  progress.quizScore = pct;
+  progress.learnMinutes += 15;
+  saveProgress(progress);
+  renderProgressDashboard();
+}
+
+document.getElementById('quizRestart').addEventListener('click', ()=>{
+  quizIndex=0; quizScore=0; quizAnswers=[];
+  quizResult.classList.remove('show');
+  document.getElementById('quizCounter').parentElement.style.display='flex';
+  renderQuizQuestion();
+});
+
+/* ---------- 9) FORTSCHRITT-DASHBOARD ---------- */
+const BADGES = [
+  {id:'starter', ic:'🌱', label:'Erstes Projekt', test:p=>p.completedProjects.length>=1},
+  {id:'builder', ic:'🛠️', label:'3 Projekte', test:p=>p.completedProjects.length>=3},
+  {id:'master', ic:'🏆', label:'Alle Projekte', test:p=>p.completedProjects.length>=PROJECTS.length},
+  {id:'quizzer', ic:'🧠', label:'Quiz bestanden', test:p=>p.quizDone && p.quizScore>=50},
+  {id:'perfect', ic:'💯', label:'Quiz perfekt', test:p=>p.quizScore>=95},
+  {id:'practicer', ic:'🎯', label:'Geübt', test:p=>p.exercisesDone>=3},
+];
+
+function renderProgressDashboard(){
+  const totalSteps = PROJECTS.length + 1; // projects + quiz
+  const doneSteps = progress.completedProjects.length + (progress.quizDone?1:0);
+  const pct = Math.round((doneSteps/totalSteps)*100);
+
+  const ringFill = document.getElementById('ringFill');
+  const circumference = 2*Math.PI*60;
+  ringFill.style.strokeDasharray = circumference;
+  ringFill.style.strokeDashoffset = circumference - (pct/100)*circumference;
+  document.getElementById('ringLabel').textContent = pct + '%';
+
+  document.getElementById('learnTime').textContent = progress.learnMinutes + ' Min.';
+
+  const unlockList = document.getElementById('unlockList');
+  unlockList.innerHTML = PROJECTS.map(p=>{
+    const done = progress.completedProjects.includes(p.id);
+    return `<div class="unlock-row ${done?'done':''}"><span class="dot"></span> ${p.title} ${done?'— freigeschaltet':''}</div>`;
+  }).join('') + `<div class="unlock-row ${progress.quizDone?'done':''}"><span class="dot"></span> Quiz absolviert</div>`;
+
+  const badgesGrid = document.getElementById('badgesGrid');
+  badgesGrid.innerHTML = BADGES.map(b=>{
+    const unlocked = b.test(progress);
+    return `<div class="badge ${unlocked?'unlocked':''}" data-tooltip="${b.label}"><span class="ic">${b.ic}</span>${b.label}</div>`;
+  }).join('');
+}
+renderProgressDashboard();
+
+document.getElementById('resetProgressBtn').addEventListener('click', ()=>{
+  if(confirm('Möchtest du wirklich deinen gesamten Fortschritt zurücksetzen?')){
+    progress = { completedProjects:[], favorites:[], quizDone:false, quizScore:0, learnMinutes:0, exercisesDone:0 };
+    saveProgress(progress);
+    renderProgressDashboard();
+    renderProjects(PROJECTS);
+    showToast('Fortschritt wurde zurückgesetzt');
+  }
+});
+
+/* ---------- 10) FAQ AKKORDEON ---------- */
+const faqAccordion = document.getElementById('faqAccordion');
+faqAccordion.innerHTML = FAQS.map((f,i)=>`
+  <div class="acc-item glass">
+    <button class="acc-head" data-acc="${i}">${f.q} <span class="acc-icon">+</span></button>
+    <div class="acc-body" id="accBody${i}"><div class="acc-body-inner">${f.a}</div></div>
+  </div>
+`).join('');
+
+faqAccordion.addEventListener('click', (e)=>{
+  const head = e.target.closest('.acc-head');
+  if(!head) return;
+  const item = head.closest('.acc-item');
+  const body = item.querySelector('.acc-body');
+  const isOpen = item.classList.contains('open');
+  faqAccordion.querySelectorAll('.acc-item').forEach(i=>{
+    i.classList.remove('open');
+    i.querySelector('.acc-body').style.maxHeight = null;
+  });
+  if(!isOpen){
+    item.classList.add('open');
+    body.style.maxHeight = body.scrollHeight + 'px';
+  }
+});
+
+/* ---------- 11) KONTAKTFORMULAR ---------- */
+document.getElementById('contactForm').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  showToast('Danke! Deine Nachricht wurde gesendet (Demo).');
+  e.target.reset();
+});
+
+document.getElementById('impressumLink').addEventListener('click', (e)=>{
+  e.preventDefault();
+  alert('Impressum\\n\\nFusionLab — Demo-Lernplattform.\\nDies ist ein Beispielprojekt ohne reale Rechtsform.');
+});
+document.getElementById('datenschutzLink').addEventListener('click', (e)=>{
+  e.preventDefault();
+  alert('Datenschutz\\n\\nDiese Demo speichert ausschließlich lokal in deinem Browser (Local Storage). Es werden keine Daten an einen Server übertragen.');
+});
+
+/* ---------- INIT ---------- */
+document.getElementById('year').textContent = new Date().getFullYear();
+revealOnScroll();
+setActiveNav();
+</script>
+</body>
+</html>
